@@ -23,17 +23,24 @@ class ContentItemRepository @Inject constructor(
     suspend fun getContentItemById(id: String): ContentItem? = 
         contentItemDao.getContentItemById(id)
 
-    suspend fun insertContentItem(contentItem: ContentItem) = 
+    suspend fun getContentItemByTitleAndType(title: String, type: ContentType): ContentItem? =
+        contentItemDao.getContentItemByTitleAndType(title, type)
+
+    suspend fun insertContentItem(contentItem: ContentItem) {
         contentItemDao.insertContentItem(contentItem)
+    }
 
-    suspend fun updateContentItem(contentItem: ContentItem) = 
+    suspend fun updateContentItem(contentItem: ContentItem) {
         contentItemDao.updateContentItem(contentItem)
+    }
 
-    suspend fun deleteContentItem(contentItem: ContentItem) = 
+    suspend fun deleteContentItem(contentItem: ContentItem) {
         contentItemDao.deleteContentItem(contentItem)
+    }
 
-    suspend fun deleteContentItemById(id: String) = 
+    suspend fun deleteContentItemById(id: String) {
         contentItemDao.deleteContentItemById(id)
+    }
 
     suspend fun getContentItemCountByStatus(status: ContentStatus): Int = 
         contentItemDao.getContentItemCountByStatus(status)
@@ -43,4 +50,10 @@ class ContentItemRepository @Inject constructor(
 
     fun getContentItemsByGenre(genre: String): Flow<List<ContentItem>> = 
         contentItemDao.getContentItemsByGenre(genre)
+
+    suspend fun getItemsReadyForReleaseNotification(status: ContentStatus, today: String): List<ContentItem> =
+        contentItemDao.getItemsReadyForReleaseNotification(status, today)
+
+    suspend fun markReleaseNotificationSent(id: String) =
+        contentItemDao.markReleaseNotificationSent(id)
 }

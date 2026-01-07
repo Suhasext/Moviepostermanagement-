@@ -1,5 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.MoviePosterManagementApp" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Main App Theme -->
+    <style name="Theme.MoviePosterManagementApp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Splash Screen Theme (Android 12+ SplashScreen API) -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <!-- Splash screen background - dark theme matching app -->
+        <item name="windowSplashScreenBackground">#0D0D1A</item>
+        
+        <!-- Animated icon for the splash screen -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_animated</item>
+        
+        <!-- Animation duration (max 1000ms for Android 12+) -->
+        <item name="windowSplashScreenAnimationDuration">800</item>
+        
+        <!-- Icon background (circular) -->
+        <item name="windowSplashScreenIconBackgroundColor">#1A1B3A</item>
+        
+        <!-- Post-splash theme to transition to -->
+        <item name="postSplashScreenTheme">@style/Theme.MoviePosterManagementApp</item>
+    </style>
+
+    <!-- Legacy Splash Theme (for pre-Android 12 devices) -->
+    <style name="Theme.App.Splash.Legacy" parent="Theme.MoviePosterManagementApp">
+        <item name="android:windowBackground">@drawable/splash_background_legacy</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+
 </resources>

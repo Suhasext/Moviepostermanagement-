@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy splash background for pre-Android 12 devices -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <!-- Background color -->
+    <item>
+        <color android:color="#0D0D1A"/>
+    </item>
+    
+    <!-- Centered logo -->
+    <item
+        android:gravity="center">
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/splash_icon_vector"/>
+    </item>
+    
+</layer-list>

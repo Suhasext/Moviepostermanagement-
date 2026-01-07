@@ -2,12 +2,27 @@ package com.example.moviepostermanagementapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.content.Context
+import android.net.Uri
 import com.example.moviepostermanagementapp.data.model.ContentItem
 import com.example.moviepostermanagementapp.data.model.ContentStatus
 import com.example.moviepostermanagementapp.data.model.ContentType
+import com.example.moviepostermanagementapp.data.preferences.SettingsDataStore
 import com.example.moviepostermanagementapp.data.repository.ContentItemRepository
+
+import com.example.moviepostermanagementapp.util.ObsidianHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.*
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -22,7 +37,7 @@ data class MainUiState(
     val watchlistMovies: List<ContentItem> = emptyList(),
     val watchlistShows: List<ContentItem> = emptyList(),
     val searchResults: List<ContentItem> = emptyList(),
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val error: String? = null,
     val shuffledItems: List<ContentItem> = emptyList(),
     val completedMovies: Int = 0,
@@ -31,7 +46,9 @@ data class MainUiState(
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val contentItemRepository: ContentItemRepository
+    private val contentItemRepository: ContentItemRepository,
+    @ApplicationContext private val context: Context,
+    private val settingsDataStore: SettingsDataStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MainUiState())
@@ -43,31 +60,44 @@ class MainViewModel @Inject constructor(
 
     private fun loadContentItems() {
         viewModelScope.launch {
-            contentItemRepository.getAllContentItems().catch { throwable ->
+            try {
+                contentItemRepository
+                    .getAllContentItems()
+                    .distinctUntilChanged()
+                    .flowOn(Dispatchers.IO)
+                    .onStart {
+                        _uiState.update { currentState ->
+                            currentState.copy(isLoading = true)
+                        }
+                    }
+                    .collectLatest { allItems ->
+                        val watchedItems = allItems.filter { it.status == ContentStatus.WATCHED }
+                        val watchlistItems = allItems.filter { it.status == ContentStatus.WATCHLIST }
+                        val movies = allItems.filter { it.type == ContentType.MOVIE }
+                        val shows = allItems.filter { it.type == ContentType.SERIES }
+
+                        _uiState.update { currentState ->
+                            currentState.copy(
+                                allContentItems = allItems,
+                                watchedContentItems = watchedItems,
+                                watchlistContentItems = watchlistItems,
+                                movies = movies,
+                                shows = shows,
+                                watchedMovies = movies.filter { it.status == ContentStatus.WATCHED },
+                                watchedShows = shows.filter { it.status == ContentStatus.WATCHED },
+                                watchlistMovies = movies.filter { it.status == ContentStatus.WATCHLIST },
+                                watchlistShows = shows.filter { it.status == ContentStatus.WATCHLIST },
+                                isLoading = false,
+                                shuffledItems = if (currentState.shuffledItems.isEmpty()) allItems.shuffled() else currentState.shuffledItems,
+                                completedMovies = movies.count { it.status == ContentStatus.WATCHED },
+                                completedShows = shows.count { it.status == ContentStatus.WATCHED }
+                            )
+                        }
+                    }
+            } catch (throwable: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     error = throwable.message
-                )
-            }.collect { allItems ->
-                val watchedItems = allItems.filter { it.status == ContentStatus.WATCHED }
-                val watchlistItems = allItems.filter { it.status == ContentStatus.WATCHLIST }
-                val movies = allItems.filter { it.type == ContentType.MOVIE }
-                val shows = allItems.filter { it.type == ContentType.SERIES }
-
-                _uiState.value = MainUiState(
-                    allContentItems = allItems,
-                    watchedContentItems = watchedItems,
-                    watchlistContentItems = watchlistItems,
-                    movies = movies,
-                    shows = shows,
-                    watchedMovies = movies.filter { it.status == ContentStatus.WATCHED },
-                    watchedShows = shows.filter { it.status == ContentStatus.WATCHED },
-                    watchlistMovies = movies.filter { it.status == ContentStatus.WATCHLIST },
-                    watchlistShows = shows.filter { it.status == ContentStatus.WATCHLIST },
-                    isLoading = false,
-                    shuffledItems = allItems.shuffled(),
-                    completedMovies = movies.count { it.status == ContentStatus.WATCHED },
-                    completedShows = shows.count { it.status == ContentStatus.WATCHED }
                 )
             }
         }
@@ -93,9 +123,48 @@ class MainViewModel @Inject constructor(
                 )
 
                 contentItemRepository.updateContentItem(updatedItem)
+                
+                // Write to Obsidian if status changed to WATCHED
+                if (newStatus == ContentStatus.WATCHED) {
+                    writeToObsidian(contentItem)
+                }
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(error = e.message)
             }
+        }
+    }
+    
+    /**
+     * Writes content to Obsidian note when marked as watched
+     */
+    private suspend fun writeToObsidian(contentItem: ContentItem) {
+        try {
+            android.util.Log.d("MainViewModel", "writeToObsidian called for: ${contentItem.title}")
+            
+            val vaultUriString = settingsDataStore.obsidianVaultUri.first()
+            android.util.Log.d("MainViewModel", "Vault URI: $vaultUriString")
+            
+            if (vaultUriString != null) {
+                val vaultUri = Uri.parse(vaultUriString)
+                val contentType = if (contentItem.type == ContentType.MOVIE) "Movie" else "TV Show"
+                
+                android.util.Log.d("MainViewModel", "Writing to Obsidian: ${contentItem.title} ($contentType)")
+                
+                val success = ObsidianHelper.writeToObsidianNote(
+                    context = context,
+                    vaultFolderUri = vaultUri,
+                    contentTitle = contentItem.title,
+                    contentType = contentType
+                )
+                
+                android.util.Log.d("MainViewModel", "Write result: $success")
+            } else {
+                android.util.Log.d("MainViewModel", "Vault URI is null - not configured")
+            }
+        } catch (e: Exception) {
+            // Silently fail - don't interrupt the main flow
+            android.util.Log.e("MainViewModel", "Error writing to Obsidian", e)
+            e.printStackTrace()
         }
     }
 
@@ -109,25 +178,38 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    private var searchJob: kotlinx.coroutines.Job? = null
+
     fun searchContent(query: String) {
         if (query.isBlank()) {
             clearSearch()
             return
         }
 
-        viewModelScope.launch {
+        // Cancel any previous search
+        searchJob?.cancel()
+
+        searchJob = viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true)
             try {
-                contentItemRepository.searchContentItems(query).collect { results ->
-                    _uiState.value = _uiState.value.copy(searchResults = results)
-                }
+                // Use first() to get results once, not continuously collect
+                val results = contentItemRepository.searchContentItems(query.trim()).first()
+                _uiState.value = _uiState.value.copy(
+                    searchResults = results,
+                    isLoading = false
+                )
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(error = e.message)
+                _uiState.value = _uiState.value.copy(
+                    error = e.message,
+                    isLoading = false
+                )
             }
         }
     }
 
     fun clearSearch() {
-        _uiState.value = _uiState.value.copy(searchResults = emptyList())
+        searchJob?.cancel()
+        _uiState.value = _uiState.value.copy(searchResults = emptyList(), isLoading = false)
     }
 
     fun clearError() {

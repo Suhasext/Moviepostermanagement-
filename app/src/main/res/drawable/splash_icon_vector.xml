@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 
+    CineVault Splash Screen Vector Icon
+    
+    A cinema-themed icon with:
+    - Outer rotating ring (film reel aesthetic)
+    - Inner glowing circle
+    - Play button triangle
+    - Decorative accent stars
+    
+    Colors match app theme:
+    - Primary Purple: #6C5DD3 (PrimaryPurple)
+    - Background: #1A1B3A (CardBackground)
+    - Accent: #8B7FD3
+    - Star accent: #F5C518 (IMDb gold)
+    
+    Size: 108dp x 108dp (adaptive icon safe zone compliant)
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer ring (rotating film reel effect) -->
+    <group
+        android:name="outer_ring"
+        android:pivotX="54"
+        android:pivotY="54">
+        
+        <!-- Main ring -->
+        <path
+            android:name="ring"
+            android:pathData="M54,14 A40,40 0 1,1 53.9,14"
+            android:strokeColor="#6C5DD3"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000"/>
+            
+        <!-- Ring accent glow -->
+        <path
+            android:pathData="M54,16 A38,38 0 1,1 53.9,16"
+            android:strokeColor="#8B7FD3"
+            android:strokeWidth="1"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000"
+            android:strokeAlpha="0.5"/>
+    </group>
+
+    <!-- Inner pulsing circle -->
+    <group
+        android:name="inner_pulse"
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1"
+        android:scaleY="1">
+        
+        <!-- Circle fill -->
+        <path
+            android:name="inner_circle"
+            android:pathData="M54,24 A30,30 0 1,1 53.9,24 Z"
+            android:fillColor="#1A1B3A"
+            android:strokeColor="#6C5DD3"
+            android:strokeWidth="2"/>
+            
+        <!-- Inner glow effect -->
+        <path
+            android:pathData="M54,28 A26,26 0 1,1 53.9,28 Z"
+            android:fillColor="#00000000"
+            android:strokeColor="#8B7FD3"
+            android:strokeWidth="1"
+            android:strokeAlpha="0.3"/>
+    </group>
+
+    <!-- Film strip perforations - top -->
+    <path
+        android:pathData="M28,18 L32,18 L32,24 L28,24 Z"
+        android:fillColor="#6C5DD3"
+        android:fillAlpha="0.8"/>
+    <path
+        android:pathData="M52,12 L56,12 L56,18 L52,18 Z"
+        android:fillColor="#6C5DD3"
+        android:fillAlpha="0.8"/>
+    <path
+        android:pathData="M76,18 L80,18 L80,24 L76,24 Z"
+        android:fillColor="#6C5DD3"
+        android:fillAlpha="0.8"/>
+
+    <!-- Film strip perforations - bottom -->
+    <path
+        android:pathData="M28,84 L32,84 L32,90 L28,90 Z"
+        android:fillColor="#6C5DD3"
+        android:fillAlpha="0.8"/>
+    <path
+        android:pathData="M52,90 L56,90 L56,96 L52,96 Z"
+        android:fillColor="#6C5DD3"
+        android:fillAlpha="0.8"/>
+    <path
+        android:pathData="M76,84 L80,84 L80,90 L76,90 Z"
+        android:fillColor="#6C5DD3"
+        android:fillAlpha="0.8"/>
+
+    <!-- Play button triangle with shadow -->
+    <group
+        android:name="play_button"
+        android:pivotX="54"
+        android:pivotY="54">
+        
+        <!-- Shadow -->
+        <path
+            android:pathData="M48,42 L48,68 L72,55 Z"
+            android:fillColor="#000000"
+            android:fillAlpha="0.3"/>
+            
+        <!-- Main triangle -->
+        <path
+            android:name="play_triangle"
+            android:pathData="M46,40 L46,68 L70,54 Z"
+            android:fillColor="#FFFFFF"/>
+    </group>
+
+    <!-- Decorative stars -->
+    <path
+        android:pathData="M20,54 L22,51 L24,54 L22,57 Z"
+        android:fillColor="#F5C518"/>
+    <path
+        android:pathData="M84,54 L86,51 L88,54 L86,57 Z"
+        android:fillColor="#F5C518"/>
+        
+    <!-- Small accent dots -->
+    <path
+        android:pathData="M54,8 A2,2 0 1,1 53.9,8 Z"
+        android:fillColor="#6C5DD3"
+        android:fillAlpha="0.6"/>
+    <path
+        android:pathData="M54,100 A2,2 0 1,1 53.9,100 Z"
+        android:fillColor="#6C5DD3"
+        android:fillAlpha="0.6"/>
+</vector>

@@ -25,4 +25,6 @@ object DatabaseModule {
     fun provideContentItemDao(database: CineVaultDatabase): ContentItemDao {
         return database.contentItemDao()
     }
+
+
 }

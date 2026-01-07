@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Main App Theme (Night/Dark Mode) -->
+    <style name="Theme.MoviePosterManagementApp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Splash Screen Theme - Dark Mode (Android 12+ SplashScreen API) -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <!-- Splash screen background - dark theme matching app -->
+        <item name="windowSplashScreenBackground">#0D0D1A</item>
+        
+        <!-- Animated icon for the splash screen -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_animated</item>
+        
+        <!-- Animation duration -->
+        <item name="windowSplashScreenAnimationDuration">800</item>
+        
+        <!-- Icon background (circular) -->
+        <item name="windowSplashScreenIconBackgroundColor">#1A1B3A</item>
+        
+        <!-- Post-splash theme to transition to -->
+        <item name="postSplashScreenTheme">@style/Theme.MoviePosterManagementApp</item>
+    </style>
+
+</resources>

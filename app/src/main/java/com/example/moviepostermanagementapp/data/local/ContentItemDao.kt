@@ -8,17 +8,20 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ContentItemDao {
-    @Query("SELECT * FROM content_items ORDER BY dateAdded DESC")
+    @Query("SELECT * FROM content_items ORDER BY dateAdded DESC, title ASC")
     fun getAllContentItems(): Flow<List<ContentItem>>
 
-    @Query("SELECT * FROM content_items WHERE status = :status ORDER BY dateAdded DESC")
+    @Query("SELECT * FROM content_items WHERE status = :status ORDER BY dateAdded DESC, title ASC")
     fun getContentItemsByStatus(status: ContentStatus): Flow<List<ContentItem>>
 
-    @Query("SELECT * FROM content_items WHERE title LIKE '%' || :query || '%' ORDER BY dateAdded DESC")
+    @Query("SELECT * FROM content_items WHERE title LIKE '%' || :query || '%' COLLATE NOCASE OR director LIKE '%' || :query || '%' COLLATE NOCASE ORDER BY dateAdded DESC, title ASC")
     fun searchContentItems(query: String): Flow<List<ContentItem>>
 
     @Query("SELECT * FROM content_items WHERE id = :id")
     suspend fun getContentItemById(id: String): ContentItem?
+
+    @Query("SELECT * FROM content_items WHERE LOWER(title) = LOWER(:title) AND type = :type LIMIT 1")
+    suspend fun getContentItemByTitleAndType(title: String, type: ContentType): ContentItem?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertContentItem(contentItem: ContentItem)
@@ -35,9 +38,16 @@ interface ContentItemDao {
     @Query("SELECT COUNT(*) FROM content_items WHERE status = :status")
     suspend fun getContentItemCountByStatus(status: ContentStatus): Int
 
-    @Query("SELECT * FROM content_items WHERE type = :type ORDER BY dateAdded DESC")
+    @Query("SELECT * FROM content_items WHERE type = :type ORDER BY dateAdded DESC, title ASC")
     fun getContentItemsByType(type: ContentType): Flow<List<ContentItem>>
 
-    @Query("SELECT * FROM content_items WHERE genre LIKE '%' || :genre || '%' ORDER BY dateAdded DESC")
+    @Query("SELECT * FROM content_items WHERE genre LIKE '%' || :genre || '%' ORDER BY dateAdded DESC, title ASC")
     fun getContentItemsByGenre(genre: String): Flow<List<ContentItem>>
+
+    // Notification queries
+    @Query("SELECT * FROM content_items WHERE status = :status AND releaseNotificationSent = 0 AND releaseDate IS NOT NULL AND releaseDate <= :today")
+    suspend fun getItemsReadyForReleaseNotification(status: ContentStatus, today: String): List<ContentItem>
+
+    @Query("UPDATE content_items SET releaseNotificationSent = 1 WHERE id = :id")
+    suspend fun markReleaseNotificationSent(id: String)
 }

@@ -10,7 +10,7 @@ import com.example.moviepostermanagementapp.data.model.Converters
 
 @Database(
     entities = [ContentItem::class],
-    version = 1,
+    version = 12, // Incremented for schema update
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -27,7 +27,9 @@ abstract class CineVaultDatabase : RoomDatabase() {
                     context.applicationContext,
                     CineVaultDatabase::class.java,
                     "cinevault_database"
-                ).build()
+                )
+                .fallbackToDestructiveMigration()
+                .build()
                 INSTANCE = instance
                 instance
             }
