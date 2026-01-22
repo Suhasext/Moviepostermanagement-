@@ -6,16 +6,18 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -25,13 +27,14 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
-import coil.size.Size
 import com.example.moviepostermanagementapp.data.model.ContentItem
+import com.example.moviepostermanagementapp.data.model.ContentStatus
 import com.example.moviepostermanagementapp.data.model.ContentType
 import com.example.moviepostermanagementapp.data.preferences.PosterSize
 import com.example.moviepostermanagementapp.ui.theme.CardBackground
 import com.example.moviepostermanagementapp.ui.theme.PrimaryPurple
 import com.example.moviepostermanagementapp.ui.theme.SecondaryPink
+import java.util.Locale
 
 /**
  * Optimized content card with HERO TRANSITIONS support!
@@ -53,6 +56,8 @@ fun ContentItemCard(
         posterPath = contentItem.posterPath,
         title = contentItem.title,
         type = contentItem.type,
+        status = contentItem.status,
+        rating = contentItem.userRating ?: contentItem.imdbRating,
         posterSize = posterSize,
         onClick = onClick,
         sharedTransitionScope = sharedTransitionScope,
@@ -68,6 +73,8 @@ private fun ContentItemCardContent(
     posterPath: String?,
     title: String,
     type: ContentType,
+    status: ContentStatus,
+    rating: Float?,
     posterSize: PosterSize,
     onClick: () -> Unit,
     sharedTransitionScope: SharedTransitionScope?,
@@ -93,7 +100,7 @@ private fun ContentItemCardContent(
             .fillMaxWidth()
             .then(sharedElementModifier),
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp), // Increased elevation for pop
         colors = CardDefaults.cardColors(containerColor = CardBackground)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -141,16 +148,17 @@ private fun ContentItemCardContent(
                     contentScale = ContentScale.Crop
                 )
 
+                // Improved gradient overlay
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .height(80.dp) // Taller gradient for better visibility
                         .background(
                             brush = Brush.verticalGradient(
                                 colors = listOf(
                                     Color.Transparent,
-                                    Color.Black.copy(alpha = 0.35f)
+                                    Color.Black.copy(alpha = 0.8f)
                                 )
                             )
                         )
@@ -190,6 +198,56 @@ private fun ContentItemCardContent(
                             maxLines = 2
                         )
                     }
+                }
+            }
+
+            // Rating Badge (Top Right)
+            if (rating != null && rating > 0) {
+                 Surface(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color.Black.copy(alpha = 0.7f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp),
+                            tint = Color(0xFFF5C518) // Gold color
+                        )
+                        Text(
+                            text = String.format(Locale.US, "%.1f", rating),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            // Status Indicator (Top Left) if Watched
+            if (status == ContentStatus.WATCHED) {
+                 Surface(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(8.dp),
+                    shape = CircleShape,
+                    color = Color(0xFF4CAF50).copy(alpha = 0.9f) // Green
+                ) {
+                     Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = "Watched",
+                        modifier = Modifier
+                            .padding(4.dp)
+                            .size(12.dp),
+                        tint = Color.White
+                    )
                 }
             }
 
