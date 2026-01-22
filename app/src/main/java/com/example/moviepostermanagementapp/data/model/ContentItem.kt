@@ -2,10 +2,21 @@ package com.example.moviepostermanagementapp.data.model
 
 import androidx.compose.runtime.Immutable
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Immutable
-@Entity(tableName = "content_items")
+@Entity(
+    tableName = "content_items",
+    indices = [
+        Index(value = ["status"]),
+        Index(value = ["type"]),
+        // Optimize for common sorting: dateAdded DESC, title ASC
+        Index(value = ["dateAdded", "title"], orders = [Index.Order.DESC, Index.Order.ASC]),
+        // Optimize for release notifications
+        Index(value = ["status", "releaseNotificationSent", "releaseDate"])
+    ]
+)
 data class ContentItem(
     @PrimaryKey
     val id: String,
