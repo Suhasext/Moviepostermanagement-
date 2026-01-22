@@ -23,7 +23,8 @@ import java.io.File
 class MediaScanWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
-    private val repository: ContentItemRepository
+    private val repository: ContentItemRepository,
+    private val mediaContentLinker: MediaContentLinker
 ) : CoroutineWorker(context, params) {
 
     companion object {
@@ -111,49 +112,8 @@ class MediaScanWorker @AssistedInject constructor(
             val successfulMatches = matches.filter { it.matchedContentId != null }
             Log.d(TAG, "Found ${successfulMatches.size} successful matches")
             
-            // Link matched files to content
-            var linkedCount = 0
-            for (match in successfulMatches) {
-                val contentId = match.matchedContentId ?: continue
-                val parsedFile = match.parsedFile
-                
-                try {
-                    if (parsedFile.isMovie) {
-                        // For movies, update the filePath
-                        val contentItem = contentItems.find { it.id == contentId }
-                        if (contentItem != null) {
-                            val updatedItem = contentItem.copy(
-                                filePath = parsedFile.filePath
-                            )
-                            repository.updateContentItem(updatedItem)
-                            linkedCount++
-                            Log.d(TAG, "Linked movie: ${parsedFile.title} -> ${parsedFile.fileName}")
-                        }
-                    } else {
-                        // For TV shows, update the episode file mapping
-                        if (parsedFile.seasonNumber != null && parsedFile.episodeNumber != null) {
-                            val contentItem = contentItems.find { it.id == contentId }
-                            if (contentItem != null) {
-                                val episodeKey = MediaFileParser.generateEpisodeKey(
-                                    parsedFile.seasonNumber,
-                                    parsedFile.episodeNumber
-                                )
-                                val updatedEpisodeFiles = contentItem.episodeFiles.toMutableMap()
-                                updatedEpisodeFiles[episodeKey] = parsedFile.filePath
-                                
-                                val updatedItem = contentItem.copy(
-                                    episodeFiles = updatedEpisodeFiles
-                                )
-                                repository.updateContentItem(updatedItem)
-                                linkedCount++
-                                Log.d(TAG, "Linked episode: ${parsedFile.title} $episodeKey -> ${parsedFile.fileName}")
-                            }
-                        }
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error linking file: ${parsedFile.fileName}", e)
-                }
-            }
+            // Link matched files to content using the linker delegate
+            val linkedCount = mediaContentLinker.linkMedia(successfulMatches, contentItems)
             
             Log.d(TAG, "Linking complete: $linkedCount files linked")
             

@@ -34,6 +34,10 @@ class ContentItemRepository @Inject constructor(
         contentItemDao.updateContentItem(contentItem)
     }
 
+    suspend fun updateContentItems(contentItems: List<ContentItem>) {
+        contentItemDao.updateContentItems(contentItems)
+    }
+
     suspend fun deleteContentItem(contentItem: ContentItem) {
         contentItemDao.deleteContentItem(contentItem)
     }

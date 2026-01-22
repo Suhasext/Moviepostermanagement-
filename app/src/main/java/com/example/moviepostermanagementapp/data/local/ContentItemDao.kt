@@ -29,6 +29,9 @@ interface ContentItemDao {
     @Update
     suspend fun updateContentItem(contentItem: ContentItem)
 
+    @Update
+    suspend fun updateContentItems(contentItems: List<ContentItem>)
+
     @Delete
     suspend fun deleteContentItem(contentItem: ContentItem)
 
