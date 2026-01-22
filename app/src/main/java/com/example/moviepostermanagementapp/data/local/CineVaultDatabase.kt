@@ -10,7 +10,7 @@ import com.example.moviepostermanagementapp.data.model.Converters
 
 @Database(
     entities = [ContentItem::class],
-    version = 12, // Incremented for schema update
+    version = 13, // Incremented for schema update
     exportSchema = false
 )
 @TypeConverters(Converters::class)
