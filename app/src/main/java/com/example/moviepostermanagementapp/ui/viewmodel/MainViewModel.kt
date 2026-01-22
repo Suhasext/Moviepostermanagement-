@@ -71,10 +71,13 @@ class MainViewModel @Inject constructor(
                         }
                     }
                     .collectLatest { allItems ->
-                        val watchedItems = allItems.filter { it.status == ContentStatus.WATCHED }
-                        val watchlistItems = allItems.filter { it.status == ContentStatus.WATCHLIST }
-                        val movies = allItems.filter { it.type == ContentType.MOVIE }
-                        val shows = allItems.filter { it.type == ContentType.SERIES }
+                        val (watchedItems, watchlistItems) = allItems.partition { it.status == ContentStatus.WATCHED }
+                        val (movies, shows) = allItems.partition { it.type == ContentType.MOVIE }
+
+                        val watchedMovies = movies.filter { it.status == ContentStatus.WATCHED }
+                        val watchedShows = shows.filter { it.status == ContentStatus.WATCHED }
+                        val watchlistMovies = movies.filter { it.status == ContentStatus.WATCHLIST }
+                        val watchlistShows = shows.filter { it.status == ContentStatus.WATCHLIST }
 
                         _uiState.update { currentState ->
                             currentState.copy(
@@ -83,14 +86,14 @@ class MainViewModel @Inject constructor(
                                 watchlistContentItems = watchlistItems,
                                 movies = movies,
                                 shows = shows,
-                                watchedMovies = movies.filter { it.status == ContentStatus.WATCHED },
-                                watchedShows = shows.filter { it.status == ContentStatus.WATCHED },
-                                watchlistMovies = movies.filter { it.status == ContentStatus.WATCHLIST },
-                                watchlistShows = shows.filter { it.status == ContentStatus.WATCHLIST },
+                                watchedMovies = watchedMovies,
+                                watchedShows = watchedShows,
+                                watchlistMovies = watchlistMovies,
+                                watchlistShows = watchlistShows,
                                 isLoading = false,
                                 shuffledItems = if (currentState.shuffledItems.isEmpty()) allItems.shuffled() else currentState.shuffledItems,
-                                completedMovies = movies.count { it.status == ContentStatus.WATCHED },
-                                completedShows = shows.count { it.status == ContentStatus.WATCHED }
+                                completedMovies = watchedMovies.size,
+                                completedShows = watchedShows.size
                             )
                         }
                     }
