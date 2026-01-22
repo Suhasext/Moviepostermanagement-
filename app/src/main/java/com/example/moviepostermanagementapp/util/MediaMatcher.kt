@@ -36,6 +36,17 @@ object MediaMatcher {
             contentItems.filter { it.type == ContentType.SERIES }
         }
         
+        return findBestMatchInCandidates(parsedFile, candidateItems, minConfidenceThreshold)
+    }
+
+    /**
+     * Internal helper to find best match within a pre-filtered list of candidates
+     */
+    private fun findBestMatchInCandidates(
+        parsedFile: ParsedMediaFile,
+        candidateItems: List<ContentItem>,
+        minConfidenceThreshold: Float
+    ): MediaMatchResult {
         if (candidateItems.isEmpty()) {
             return MediaMatchResult(
                 parsedFile = parsedFile,
@@ -210,6 +221,24 @@ object MediaMatcher {
         contentItems: List<ContentItem>,
         minConfidenceThreshold: Float = 0.6f
     ): List<MediaMatchResult> {
-        return parsedFiles.map { findBestMatch(it, contentItems, minConfidenceThreshold) }
+        if (contentItems.isEmpty()) {
+            return parsedFiles.map {
+                MediaMatchResult(
+                    parsedFile = it,
+                    matchedContentId = null,
+                    matchScore = 0f,
+                    matchReason = "No content items in database"
+                )
+            }
+        }
+
+        // Optimization: Filter by type once, outside the loop
+        val movies = contentItems.filter { it.type == ContentType.MOVIE }
+        val series = contentItems.filter { it.type == ContentType.SERIES }
+
+        return parsedFiles.map { parsedFile ->
+            val candidates = if (parsedFile.isMovie) movies else series
+            findBestMatchInCandidates(parsedFile, candidates, minConfidenceThreshold)
+        }
     }
 }
