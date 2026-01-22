@@ -242,6 +242,15 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(bottom = paddingValues.calculateBottomPadding())
         ) {
+            SearchTopBar(
+                title = when(selectedTab) {
+                    Screen.Home -> "Discover"
+                    Screen.Watchlist -> "Watchlist"
+                    Screen.Watched -> "History"
+                },
+                onSearchClick = onNavigateToSearch
+            )
+
             if (showWatchlistFilter && (selectedTab == Screen.Watchlist || selectedTab == Screen.Watched)) {
                 val selectedContentType = if (selectedTab == Screen.Watchlist) selectedWatchlistTab else selectedWatchedTab
                 SegmentedControl(
@@ -260,7 +269,7 @@ fun MainScreen(
                     },
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
-                        .padding(top = 12.dp, bottom = 4.dp)
+                        .padding(bottom = 8.dp)
                 )
             }
 
@@ -531,6 +540,43 @@ private fun LoadingIndicator(modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+fun SearchTopBar(
+    title: String,
+    onSearchClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 20.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
+            color = TextPrimary
+        )
+
+        Surface(
+            onClick = onSearchClick,
+            shape = CircleShape,
+            color = CardBackground.copy(alpha = 0.5f),
+            border = BorderStroke(1.dp, TextSecondary.copy(alpha = 0.1f))
+        ) {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = "Search",
+                modifier = Modifier.padding(10.dp).size(24.dp),
+                tint = TextPrimary
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalSharedTransitionApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun ContentStaggeredGrid(
@@ -545,10 +591,6 @@ private fun ContentStaggeredGrid(
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier
 ) {
-    // Calculate top padding - this is automatically memoized by Compose
-    val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val topPadding = 16.dp + statusBarPadding
-    
     val gridState = rememberLazyGridState()
 
     val gestureModifier = if (zoomEnabled) {
@@ -567,7 +609,7 @@ private fun ContentStaggeredGrid(
             start = 16.dp,
             end = 16.dp,
             bottom = 16.dp,
-            top = topPadding
+            top = 0.dp // Top padding handled by SearchTopBar
         ),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
