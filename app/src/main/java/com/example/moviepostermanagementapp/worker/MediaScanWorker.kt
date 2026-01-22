@@ -12,6 +12,8 @@ import com.example.moviepostermanagementapp.util.MediaMatcher
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.example.moviepostermanagementapp.data.model.ParsedMediaFile
 import java.io.File
 
@@ -172,7 +174,7 @@ class MediaScanWorker @AssistedInject constructor(
         }
     }
 
-    private fun scanDocumentTree(root: androidx.documentfile.provider.DocumentFile): List<ParsedMediaFile> {
+    private suspend fun scanDocumentTree(root: androidx.documentfile.provider.DocumentFile): List<ParsedMediaFile> = withContext(Dispatchers.IO) {
         val results = mutableListOf<ParsedMediaFile>()
         try {
             val pending = java.util.ArrayDeque<androidx.documentfile.provider.DocumentFile>()
@@ -197,6 +199,6 @@ class MediaScanWorker @AssistedInject constructor(
         } catch (e: Exception) {
             Log.e(TAG, "Error walking doc tree", e)
         }
-        return results
+        results
     }
 }
